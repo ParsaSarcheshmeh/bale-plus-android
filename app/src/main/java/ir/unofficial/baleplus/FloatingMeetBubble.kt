@@ -105,6 +105,14 @@ fun FloatingMeetBubbleOverlay(
             }
             var dragging by remember { mutableStateOf(false) }
 
+            // Re-clamp bubble safely on rotation, foldable resize, or split-screen changes
+            androidx.compose.runtime.LaunchedEffect(maxW, maxH) {
+                targetOffset = Offset(
+                    targetOffset.x.coerceIn(margin, (maxW - bubbleW - margin).coerceAtLeast(margin)),
+                    targetOffset.y.coerceIn(margin * 4f, (maxH - bubbleH - margin * 5f).coerceAtLeast(margin * 4f)),
+                )
+            }
+
             val animatedOffset by animateOffsetAsState(
                 targetValue = targetOffset,
                 animationSpec = if (dragging) {

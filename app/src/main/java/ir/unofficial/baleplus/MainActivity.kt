@@ -200,55 +200,109 @@ private fun BalePlusRoot(
             return
         }
 
-        AnimatedContent(
-            targetState = activeChatId,
-            transitionSpec = {
-                if (targetState != null) {
-                    (slideInHorizontally(tween(animDuration)) { -it / 3 } + fadeIn(tween(animDuration))) togetherWith
-                        (slideOutHorizontally(tween(animDuration)) { it / 5 } + fadeOut(tween(animDuration)))
-                } else {
-                    (slideInHorizontally(tween(animDuration)) { it / 5 } + fadeIn(tween(animDuration))) togetherWith
-                        (slideOutHorizontally(tween(animDuration)) { -it / 3 } + fadeOut(tween(animDuration)))
+        androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val isWide = maxWidth >= 720.dp
+            if (isWide) {
+                // Responsive Tablet / Foldable / Landscape Two-Pane Layout
+                val currentChatId = activeChatId ?: snapshot.dialogs.firstOrNull()?.id
+                Row(modifier = Modifier.fillMaxSize()) {
+                    Box(
+                        modifier = Modifier
+                            .width(340.dp)
+                            .fillMaxSize()
+                            .border(0.5.dp, palette.border),
+                    ) {
+                        ChatListScreen(
+                            snapshot = snapshot,
+                            palette = palette,
+                            searchQuery = searchQuery,
+                            selectedFolder = selectedFolder,
+                            onSearchChange = { searchQuery = it },
+                            onFolderChange = { selectedFolder = it },
+                            onOpenChat = { activeChatId = it },
+                            onOpenPrivacy = { showPrivacySheet = true },
+                            onOpenStudio = { showStudioSheet = true },
+                            onQuickMeet = {
+                                val firstId = currentChatId ?: "chat-1"
+                                onUpdate(NativeBridge.startMeet(firstId, true))
+                                toast("اتاق ملاقات بومی باز شد — حباب شناور فعال است")
+                            },
+                        )
+                    }
+                    Box(modifier = Modifier.weight(1f).fillMaxSize()) {
+                        val dialog = snapshot.dialogs.find { it.id == currentChatId }
+                        if (dialog != null) {
+                            ConversationScreen(
+                                dialog = dialog,
+                                snapshot = snapshot,
+                                palette = palette,
+                                onBack = { activeChatId = null },
+                                onSend = { text, replyTo ->
+                                    onUpdate(NativeBridge.sendMessage(dialog.id, text, replyTo.orEmpty()))
+                                },
+                                onStartMeet = { video ->
+                                    onUpdate(NativeBridge.startMeet(dialog.id, video))
+                                    toast(if (video) "ملاقات تصویری بومی آغاز شد" else "تماس صوتی امن آغاز شد")
+                                },
+                                onOpenVault = { showVaultSheet = true },
+                                onOpenPrivacy = { showPrivacySheet = true },
+                                onLongPressMessage = { actionMessage = it },
+                            )
+                        }
+                    }
                 }
-            },
-            label = "nav-transition",
-        ) { chatId ->
-            if (chatId == null) {
-                ChatListScreen(
-                    snapshot = snapshot,
-                    palette = palette,
-                    searchQuery = searchQuery,
-                    selectedFolder = selectedFolder,
-                    onSearchChange = { searchQuery = it },
-                    onFolderChange = { selectedFolder = it },
-                    onOpenChat = { activeChatId = it },
-                    onOpenPrivacy = { showPrivacySheet = true },
-                    onOpenStudio = { showStudioSheet = true },
-                    onQuickMeet = {
-                        val firstId = snapshot.dialogs.firstOrNull()?.id ?: "chat-1"
-                        onUpdate(NativeBridge.startMeet(firstId, true))
-                        toast("اتاق ملاقات بومی باز شد — حباب شناور فعال است")
-                    },
-                )
             } else {
-                val dialog = snapshot.dialogs.find { it.id == chatId }
-                if (dialog != null) {
-                    ConversationScreen(
-                        dialog = dialog,
-                        snapshot = snapshot,
-                        palette = palette,
-                        onBack = { activeChatId = null },
-                        onSend = { text, replyTo ->
-                            onUpdate(NativeBridge.sendMessage(dialog.id, text, replyTo.orEmpty()))
-                        },
-                        onStartMeet = { video ->
-                            onUpdate(NativeBridge.startMeet(dialog.id, video))
-                            toast(if (video) "ملاقات تصویری بومی آغاز شد" else "تماس صوتی امن آغاز شد")
-                        },
-                        onOpenVault = { showVaultSheet = true },
-                        onOpenPrivacy = { showPrivacySheet = true },
-                        onLongPressMessage = { actionMessage = it },
-                    )
+                AnimatedContent(
+                    targetState = activeChatId,
+                    transitionSpec = {
+                        if (targetState != null) {
+                            (slideInHorizontally(tween(animDuration)) { -it / 3 } + fadeIn(tween(animDuration))) togetherWith
+                                (slideOutHorizontally(tween(animDuration)) { it / 5 } + fadeOut(tween(animDuration)))
+                        } else {
+                            (slideInHorizontally(tween(animDuration)) { it / 5 } + fadeIn(tween(animDuration))) togetherWith
+                                (slideOutHorizontally(tween(animDuration)) { -it / 3 } + fadeOut(tween(animDuration)))
+                        }
+                    },
+                    label = "nav-transition",
+                ) { chatId ->
+                    if (chatId == null) {
+                        ChatListScreen(
+                            snapshot = snapshot,
+                            palette = palette,
+                            searchQuery = searchQuery,
+                            selectedFolder = selectedFolder,
+                            onSearchChange = { searchQuery = it },
+                            onFolderChange = { selectedFolder = it },
+                            onOpenChat = { activeChatId = it },
+                            onOpenPrivacy = { showPrivacySheet = true },
+                            onOpenStudio = { showStudioSheet = true },
+                            onQuickMeet = {
+                                val firstId = snapshot.dialogs.firstOrNull()?.id ?: "chat-1"
+                                onUpdate(NativeBridge.startMeet(firstId, true))
+                                toast("اتاق ملاقات بومی باز شد — حباب شناور فعال است")
+                            },
+                        )
+                    } else {
+                        val dialog = snapshot.dialogs.find { it.id == chatId }
+                        if (dialog != null) {
+                            ConversationScreen(
+                                dialog = dialog,
+                                snapshot = snapshot,
+                                palette = palette,
+                                onBack = { activeChatId = null },
+                                onSend = { text, replyTo ->
+                                    onUpdate(NativeBridge.sendMessage(dialog.id, text, replyTo.orEmpty()))
+                                },
+                                onStartMeet = { video ->
+                                    onUpdate(NativeBridge.startMeet(dialog.id, video))
+                                    toast(if (video) "ملاقات تصویری بومی آغاز شد" else "تماس صوتی امن آغاز شد")
+                                },
+                                onOpenVault = { showVaultSheet = true },
+                                onOpenPrivacy = { showPrivacySheet = true },
+                                onLongPressMessage = { actionMessage = it },
+                            )
+                        }
+                    }
                 }
             }
         }

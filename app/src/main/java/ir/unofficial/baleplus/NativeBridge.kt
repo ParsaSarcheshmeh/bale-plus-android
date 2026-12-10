@@ -107,8 +107,14 @@ data class CoreSnapshot(
 )
 
 object NativeBridge {
+    @Volatile
+    private var nativeLoaded = false
+
     init {
-        System.loadLibrary("bale_plus_core")
+        nativeLoaded = runCatching {
+            System.loadLibrary("bale_plus_core")
+            true
+        }.getOrDefault(false)
     }
 
     external fun nativeInit(dataDir: String): String
@@ -124,35 +130,62 @@ object NativeBridge {
     external fun nativeAuthVerifyOtp(code: String): String
     external fun nativeAuthVerifyPassword(password: String): String
 
-    fun initCore(dataDir: String): CoreSnapshot = parseSnapshot(nativeInit(dataDir))
-    fun getSnapshot(): CoreSnapshot = parseSnapshot(nativeGetSnapshot())
+    private fun safeCall(block: () -> String): CoreSnapshot {
+        if (!nativeLoaded) return fallbackSnapshot("هسته بومی Rust بارگذاری نشد؛ لطفاً نسخه سازگار با پردازنده دستگاه را نصب کنید.")
+        return runCatching { parseSnapshot(block()) }
+            .getOrElse { fallbackSnapshot("خطای موقت در خواندن وضعیت هسته بومی؛ دوباره تلاش کنید.") }
+    }
+
+    fun initCore(dataDir: String): CoreSnapshot = safeCall { nativeInit(dataDir) }
+    fun getSnapshot(): CoreSnapshot = safeCall { nativeGetSnapshot() }
     fun sendMessage(chatId: String, text: String, replyTo: String = ""): CoreSnapshot =
-        parseSnapshot(nativeSendMessage(chatId, text, replyTo))
+        safeCall { nativeSendMessage(chatId, text, replyTo) }
 
     fun toggleReaction(chatId: String, msgId: String, emoji: String): CoreSnapshot =
-        parseSnapshot(nativeToggleReaction(chatId, msgId, emoji))
+        safeCall { nativeToggleReaction(chatId, msgId, emoji) }
 
     fun toggleBookmark(chatId: String, msgId: String): CoreSnapshot =
-        parseSnapshot(nativeToggleBookmark(chatId, msgId))
+        safeCall { nativeToggleBookmark(chatId, msgId) }
 
     fun setPrivacyFlag(key: String, enabled: Boolean): CoreSnapshot =
-        parseSnapshot(nativeSetPrivacyFlag(key, enabled))
+        safeCall { nativeSetPrivacyFlag(key, enabled) }
 
     fun setPref(key: String, value: String): CoreSnapshot =
-        parseSnapshot(nativeSetPref(key, value))
+        safeCall { nativeSetPref(key, value) }
 
     fun startMeet(chatId: String, video: Boolean): CoreSnapshot =
-        parseSnapshot(nativeStartMeet(chatId, video))
+        safeCall { nativeStartMeet(chatId, video) }
 
     fun meetAction(action: String): CoreSnapshot =
-        parseSnapshot(nativeMeetAction(action))
+        safeCall { nativeMeetAction(action) }
 
-    fun authRequestOtp(phone: String): CoreSnapshot = parseSnapshot(nativeAuthRequestOtp(phone))
-    fun authVerifyOtp(code: String): CoreSnapshot = parseSnapshot(nativeAuthVerifyOtp(code))
-    fun authVerifyPassword(password: String): CoreSnapshot = parseSnapshot(nativeAuthVerifyPassword(password))
+    fun authRequestOtp(phone: String): CoreSnapshot = safeCall { nativeAuthRequestOtp(phone) }
+    fun authVerifyOtp(code: String): CoreSnapshot = safeCall { nativeAuthVerifyOtp(code) }
+    fun authVerifyPassword(password: String): CoreSnapshot = safeCall { nativeAuthVerifyPassword(password) }
     fun authReset(): CoreSnapshot = meetAction("auth_reset")
     fun authEnterDemo(): CoreSnapshot = meetAction("auth_demo")
     fun authLogout(): CoreSnapshot = meetAction("auth_logout")
+
+    private fun fallbackSnapshot(err: String): CoreSnapshot = CoreSnapshot(
+        brand = "bale",
+        signedIn = false,
+        auth = AuthState(
+            authenticated = false,
+            mode = "signed_out",
+            step = "phone",
+            phone = "",
+            displayName = "",
+            statusMessage = "برای شروع، شماره موبایل خود را وارد کنید.",
+            errorMessage = err,
+        ),
+        displayName = "",
+        phone = "",
+        deviceHash = "0000000000000000",
+        privacy = PrivacyState(0, 0, true, true, true, 0, true, false, true, emptyList()),
+        prefs = UserPrefs("atelier", "jewel", "persian_girih", true, 1.0f, 18),
+        dialogs = emptyList(),
+        activeMeet = null,
+    )
 
     private fun parseSnapshot(raw: String): CoreSnapshot {
         val root = JSONObject(raw)

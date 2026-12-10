@@ -24,7 +24,9 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Lock
@@ -192,7 +194,17 @@ fun SignInScreen(
                                     placeholder = { Text("مثلاً 12345", color = palette.textMuted) },
                                     leadingIcon = { Icon(Icons.Rounded.Pin, contentDescription = null, tint = palette.accent) },
                                     singleLine = true,
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                                    keyboardActions = KeyboardActions(onDone = {
+                                        if (otpInput.isNotBlank() && !loading) {
+                                            loading = true
+                                            scope.launch {
+                                                val updated = withContext(Dispatchers.IO) { NativeBridge.authVerifyOtp(otpInput) }
+                                                loading = false
+                                                onUpdate(updated)
+                                            }
+                                        }
+                                    }),
                                     colors = textFieldColors,
                                     shape = RoundedCornerShape(16.dp),
                                     modifier = Modifier.fillMaxWidth(),
@@ -276,7 +288,17 @@ fun SignInScreen(
                                     placeholder = { Text("09123456789", color = palette.textMuted) },
                                     leadingIcon = { Icon(Icons.Rounded.Phone, contentDescription = null, tint = palette.accent) },
                                     singleLine = true,
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done),
+                                    keyboardActions = KeyboardActions(onDone = {
+                                        if (phoneInput.isNotBlank() && !loading) {
+                                            loading = true
+                                            scope.launch {
+                                                val updated = withContext(Dispatchers.IO) { NativeBridge.authRequestOtp(phoneInput) }
+                                                loading = false
+                                                onUpdate(updated)
+                                            }
+                                        }
+                                    }),
                                     colors = textFieldColors,
                                     shape = RoundedCornerShape(16.dp),
                                     modifier = Modifier.fillMaxWidth(),

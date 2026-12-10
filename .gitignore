@@ -8,3 +8,4 @@ release-artifacts/
 *.keystore
 local.properties
 .idea/
+*.idsig
