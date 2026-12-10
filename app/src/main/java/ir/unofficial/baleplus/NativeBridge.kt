@@ -129,6 +129,7 @@ object NativeBridge {
     external fun nativeAuthRequestOtp(phone: String): String
     external fun nativeAuthVerifyOtp(code: String): String
     external fun nativeAuthVerifyPassword(password: String): String
+    external fun nativeSaveNote(text: String): String
 
     private fun safeCall(block: () -> String): CoreSnapshot {
         if (!nativeLoaded) return fallbackSnapshot("هسته بومی Rust بارگذاری نشد؛ لطفاً نسخه سازگار با پردازنده دستگاه را نصب کنید.")
@@ -165,6 +166,7 @@ object NativeBridge {
     fun authReset(): CoreSnapshot = meetAction("auth_reset")
     fun authEnterDemo(): CoreSnapshot = meetAction("auth_demo")
     fun authLogout(): CoreSnapshot = meetAction("auth_logout")
+    fun saveNote(text: String): CoreSnapshot = safeCall { nativeSaveNote(text) }
 
     private fun fallbackSnapshot(err: String): CoreSnapshot = CoreSnapshot(
         brand = "bale",

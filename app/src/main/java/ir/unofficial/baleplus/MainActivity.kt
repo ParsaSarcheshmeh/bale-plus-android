@@ -51,10 +51,12 @@ import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.rounded.Reply
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Verified
@@ -164,8 +166,11 @@ private fun BalePlusRoot(
     var showPrivacySheet by remember { mutableStateOf(false) }
     var showStudioSheet by remember { mutableStateOf(false) }
     var showVaultSheet by remember { mutableStateOf(false) }
+    var showSavedSheet by remember { mutableStateOf(false) }
     var bossDecoy by remember { mutableStateOf(false) }
     var actionMessage by remember { mutableStateOf<ChatMessage?>(null) }
+    var pendingReplyTarget by remember { mutableStateOf<ChatMessage?>(null) }
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -222,6 +227,7 @@ private fun BalePlusRoot(
                             onOpenChat = { activeChatId = it },
                             onOpenPrivacy = { showPrivacySheet = true },
                             onOpenStudio = { showStudioSheet = true },
+                            onOpenSaved = { showSavedSheet = true },
                             onQuickMeet = {
                                 val firstId = currentChatId ?: "chat-1"
                                 onUpdate(NativeBridge.startMeet(firstId, true))
@@ -247,6 +253,8 @@ private fun BalePlusRoot(
                                 onOpenVault = { showVaultSheet = true },
                                 onOpenPrivacy = { showPrivacySheet = true },
                                 onLongPressMessage = { actionMessage = it },
+                                externalReplyTarget = pendingReplyTarget,
+                                onClearExternalReply = { pendingReplyTarget = null },
                             )
                         }
                     }
@@ -276,6 +284,7 @@ private fun BalePlusRoot(
                             onOpenChat = { activeChatId = it },
                             onOpenPrivacy = { showPrivacySheet = true },
                             onOpenStudio = { showStudioSheet = true },
+                            onOpenSaved = { showSavedSheet = true },
                             onQuickMeet = {
                                 val firstId = snapshot.dialogs.firstOrNull()?.id ?: "chat-1"
                                 onUpdate(NativeBridge.startMeet(firstId, true))
@@ -300,6 +309,8 @@ private fun BalePlusRoot(
                                 onOpenVault = { showVaultSheet = true },
                                 onOpenPrivacy = { showPrivacySheet = true },
                                 onLongPressMessage = { actionMessage = it },
+                                externalReplyTarget = pendingReplyTarget,
+                                onClearExternalReply = { pendingReplyTarget = null },
                             )
                         }
                     }
@@ -439,30 +450,171 @@ private fun BalePlusRoot(
                         }
                     }
                 }
-                Surface(
-                    color = palette.surfaceElevated,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            onUpdate(NativeBridge.toggleBookmark(cid, msg.id))
-                            actionMessage = null
-                            toast(if (msg.bookmarked) "از نشان‌شده‌ها حذف شد" else "پیام نشان شد")
-                        },
-                ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    Surface(
+                        color = palette.surfaceElevated,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                pendingReplyTarget = msg
+                                actionMessage = null
+                            },
                     ) {
-                        Icon(Icons.Rounded.Bookmark, contentDescription = null, tint = palette.accent)
-                        Text(if (msg.bookmarked) "حذف از نشان‌شده‌ها" else "ذخیره در پیام‌های نشان‌شده", fontSize = 14.sp)
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Icon(Icons.Rounded.Reply, contentDescription = null, tint = palette.accent)
+                            Text("پاسخ به این پیام", fontSize = 14.sp)
+                        }
                     }
+                    Surface(
+                        color = palette.surfaceElevated,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                clipboard.setText(androidx.compose.ui.text.AnnotatedString(msg.text))
+                                actionMessage = null
+                                toast("متن پیام کپی شد")
+                            },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Icon(Icons.Rounded.ContentCopy, contentDescription = null, tint = palette.accent)
+                            Text("کپی متن پیام", fontSize = 14.sp)
+                        }
+                    }
+                    Surface(
+                        color = palette.surfaceElevated,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                onUpdate(NativeBridge.toggleBookmark(cid, msg.id))
+                                actionMessage = null
+                                toast(if (msg.bookmarked) "از پیام‌های ذخیره‌شده حذف شد" else "در پیام‌های ذخیره‌شده ذخیره شد ★")
+                            },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Icon(Icons.Rounded.Bookmark, contentDescription = null, tint = palette.accent)
+                            Text(if (msg.bookmarked) "حذف از پیام‌های ذخیره‌شده" else "ذخیره در پیام‌های ذخیره‌شده", fontSize = 14.sp)
+                        }
+                    }
+                    Spacer(Modifier.height(14.dp))
                 }
-                Spacer(Modifier.height(14.dp))
             }
         }
-    }
+
+        if (showSavedSheet) {
+            var noteDraft by remember { mutableStateOf("") }
+            val savedItems = remember(snapshot.dialogs) {
+                snapshot.dialogs.flatMap { d ->
+                    d.messages.filter { it.bookmarked }.map { m -> d to m }
+                }
+            }
+            ModalBottomSheet(
+                onDismissRequest = { showSavedSheet = false },
+                containerColor = palette.surface,
+                contentColor = palette.textPrimary,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text("پیام‌های ذخیره‌شده (Saved Messages)", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(palette.surfaceElevated)
+                                .padding(horizontal = 14.dp, vertical = 11.dp),
+                        ) {
+                            if (noteDraft.isEmpty()) {
+                                Text("یادداشت یا پیام جدید برای ذخیره...", color = palette.textMuted, fontSize = 13.sp)
+                            }
+                            BasicTextField(
+                                value = noteDraft,
+                                onValueChange = { noteDraft = it },
+                                textStyle = TextStyle(color = palette.textPrimary, fontSize = 13.sp),
+                                cursorBrush = SolidColor(palette.accent),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        Surface(
+                            color = palette.accent,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.clickable {
+                                if (noteDraft.isNotBlank()) {
+                                    onUpdate(NativeBridge.saveNote(noteDraft))
+                                    noteDraft = ""
+                                    toast("در پیام‌های ذخیره‌شده ثبت شد ★")
+                                }
+                            },
+                        ) {
+                            Text("ذخیره ★", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
+                        }
+                    }
+
+                    if (savedItems.isEmpty()) {
+                        Text(
+                            "هنوز پیامی ذخیره نشده است. یادداشت بالا را ثبت کنید یا هر پیام را در گفتگو نگه دارید تا ذخیره شود.",
+                            color = palette.textMuted,
+                            fontSize = 13.sp,
+                        )
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxWidth().height(280.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            items(savedItems, key = { "${it.first.id}-${it.second.id}" }) { (dlg, msg) ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .background(palette.surfaceElevated)
+                                        .clickable {
+                                            activeChatId = dlg.id
+                                            showSavedSheet = false
+                                        }
+                                        .padding(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text("${dlg.title} • ${msg.time}", fontSize = 11.sp, color = palette.accentGlow, fontWeight = FontWeight.SemiBold)
+                                        Spacer(Modifier.height(3.dp))
+                                        Text(msg.text, fontSize = 13.sp, color = palette.textPrimary, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                                    }
+                                    IconButton(onClick = {
+                                        onUpdate(NativeBridge.toggleBookmark(dlg.id, msg.id))
+                                        toast("از پیام‌های ذخیره‌شده حذف شد")
+                                    }) {
+                                        Icon(Icons.Rounded.Close, contentDescription = "Remove", tint = palette.textMuted, modifier = Modifier.size(18.dp))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(16.dp))
+                }
+            }
+        }
 }
 
 @Composable
@@ -476,6 +628,7 @@ private fun ChatListScreen(
     onOpenChat: (String) -> Unit,
     onOpenPrivacy: () -> Unit,
     onOpenStudio: () -> Unit,
+    onOpenSaved: () -> Unit,
     onQuickMeet: () -> Unit,
 ) {
     val folders = listOf(
@@ -554,6 +707,16 @@ private fun ChatListScreen(
                     ) {
                         Icon(Icons.Rounded.Shield, contentDescription = "Privacy", tint = palette.accentGlow, modifier = Modifier.size(15.dp))
                         Text("${snapshot.privacy.blockedCount}", color = palette.accentGlow, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+
+                    IconButton(
+                        onClick = onOpenSaved,
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(palette.surfaceElevated),
+                    ) {
+                        Icon(Icons.Rounded.Bookmark, contentDescription = "Saved Messages", tint = palette.accentGlow, modifier = Modifier.size(20.dp))
                     }
 
                     IconButton(
@@ -790,9 +953,17 @@ private fun ConversationScreen(
     onOpenVault: () -> Unit,
     onOpenPrivacy: () -> Unit,
     onLongPressMessage: (ChatMessage) -> Unit,
+    externalReplyTarget: ChatMessage? = null,
+    onClearExternalReply: () -> Unit = {},
 ) {
     var draft by remember { mutableStateOf("") }
     var replyTarget by remember { mutableStateOf<ChatMessage?>(null) }
+    LaunchedEffect(externalReplyTarget) {
+        if (externalReplyTarget != null) {
+            replyTarget = externalReplyTarget
+            onClearExternalReply()
+        }
+    }
     val listState = rememberLazyListState()
     val haptic = LocalHapticFeedback.current
 
@@ -1021,7 +1192,11 @@ private fun ConversationScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (snapshot.privacy.stripExif) {
-                Surface(color = palette.accentSoft, shape = RoundedCornerShape(10.dp)) {
+                Surface(
+                    color = palette.accentSoft,
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.clickable(onClick = onOpenPrivacy),
+                ) {
                     Text("EXIF پاک", color = palette.accentGlow, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp))
                 }
             }
