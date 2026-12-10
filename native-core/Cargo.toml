@@ -1,0 +1,23 @@
+[package]
+name = "bale_plus_core"
+version = "1.0.1"
+edition = "2021"
+description = "Shared zero-telemetry Rust core for Bale Plus (Pure Rust Desktop & Native Kotlin Android via JNI)."
+
+[lib]
+name = "bale_plus_core"
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+sha2 = "0.10"
+hex = "0.4"
+rand = "0.8"
+url = "2"
+dirs = "6"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls", "gzip"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"
