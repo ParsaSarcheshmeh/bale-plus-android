@@ -191,7 +191,7 @@ fun SignInScreen(
                 ) {
                     Icon(Icons.Rounded.Shield, contentDescription = null, tint = palette.accentGlow, modifier = Modifier.size(14.dp))
                     Text(
-                        text = "نسخه 1.0.1 • هسته بومی Rust • بدون ردیاب",
+                        text = "نسخه 1.0.2 • هسته بومی Rust • بدون ردیاب",
                         color = palette.accentGlow,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,

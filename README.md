@@ -2,7 +2,7 @@
   <strong>🇬🇧 English</strong> • <a href="README.fa.md"><strong>🇮🇷 فارسی (Persian)</strong></a>
 </p>
 
-# Bale Plus for Android (`v1.0.1`)
+# Bale Plus for Android (`v1.0.2`)
 
 100% Native **Kotlin + Jetpack Compose (Material 3)** Android client powered by a zero-telemetry **Rust JNI core** (`bale_plus_core`) — zero WebView, universal multi-ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`).
 
@@ -33,7 +33,7 @@ Looking for the **Desktop** version (Linux / Windows)? See the separate **bale-p
 
 ## What Makes Bale Plus Different from Official Bale?
 
-| Feature | Bale Plus (`v1.0.1`) | Official Bale |
+| Feature | Bale Plus (`v1.0.2`) | Official Bale |
 | :--- | :---: | :---: |
 | **Built-in Telemetry & Ad Firewall** (blocks `bale.fanoos.v1.fanoos`, `bale.report.v1.Report`, `bale.feedback.v1.FeedBack`, `sentry.hamravesh.com`, `www.googletagmanager.com`) | ✅ Local Rust allow-list firewall + live counter | ❌ Sends analytics, crash reports & ad telemetry |
 | **Ghost Mode** (read without sending read receipts or typing) | ✅ One-tap toggle | ❌ Not available |

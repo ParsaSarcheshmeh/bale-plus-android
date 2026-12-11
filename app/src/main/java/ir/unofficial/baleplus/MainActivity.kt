@@ -56,6 +56,7 @@ import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Reply
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shield
@@ -99,7 +100,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 class MainActivity : ComponentActivity() {
@@ -174,8 +177,36 @@ private fun BalePlusRoot(
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    var syncing by remember { mutableStateOf(false) }
     val toast: (String) -> Unit = { msg ->
         scope.launch { snackbarHostState.showSnackbar(msg) }
+    }
+
+    fun triggerSyncDialogs() {
+        if (syncing || snapshot.auth.mode != "user") return
+        syncing = true
+        scope.launch {
+            val updated = withContext(Dispatchers.IO) { NativeBridge.syncDialogs() }
+            syncing = false
+            onUpdate(updated)
+            if (!updated.auth.errorMessage.isNullOrBlank()) {
+                toast(updated.auth.errorMessage)
+            }
+        }
+    }
+
+    LaunchedEffect(snapshot.signedIn, snapshot.auth.mode) {
+        if (snapshot.signedIn && snapshot.auth.mode == "user" && snapshot.dialogs.isEmpty()) {
+            triggerSyncDialogs()
+        }
+    }
+
+    LaunchedEffect(activeChatId, snapshot.auth.mode) {
+        val cid = activeChatId
+        if (cid != null && snapshot.auth.mode == "user" && cid != "saved") {
+            val updated = withContext(Dispatchers.IO) { NativeBridge.loadHistory(cid) }
+            onUpdate(updated)
+        }
     }
 
     BackHandler(enabled = activeChatId != null || bossDecoy) {
@@ -228,6 +259,8 @@ private fun BalePlusRoot(
                             onOpenPrivacy = { showPrivacySheet = true },
                             onOpenStudio = { showStudioSheet = true },
                             onOpenSaved = { showSavedSheet = true },
+                            onSyncDialogs = { triggerSyncDialogs() },
+                            syncing = syncing,
                             onQuickMeet = {
                                 val firstId = currentChatId ?: "chat-1"
                                 onUpdate(NativeBridge.startMeet(firstId, true))
@@ -244,7 +277,12 @@ private fun BalePlusRoot(
                                 palette = palette,
                                 onBack = { activeChatId = null },
                                 onSend = { text, replyTo ->
-                                    onUpdate(NativeBridge.sendMessage(dialog.id, text, replyTo.orEmpty()))
+                                    scope.launch {
+                                        val updated = withContext(Dispatchers.IO) {
+                                            NativeBridge.sendMessage(dialog.id, text, replyTo.orEmpty())
+                                        }
+                                        onUpdate(updated)
+                                    }
                                 },
                                 onStartMeet = { video ->
                                     onUpdate(NativeBridge.startMeet(dialog.id, video))
@@ -285,6 +323,8 @@ private fun BalePlusRoot(
                             onOpenPrivacy = { showPrivacySheet = true },
                             onOpenStudio = { showStudioSheet = true },
                             onOpenSaved = { showSavedSheet = true },
+                            onSyncDialogs = { triggerSyncDialogs() },
+                            syncing = syncing,
                             onQuickMeet = {
                                 val firstId = snapshot.dialogs.firstOrNull()?.id ?: "chat-1"
                                 onUpdate(NativeBridge.startMeet(firstId, true))
@@ -300,7 +340,12 @@ private fun BalePlusRoot(
                                 palette = palette,
                                 onBack = { activeChatId = null },
                                 onSend = { text, replyTo ->
-                                    onUpdate(NativeBridge.sendMessage(dialog.id, text, replyTo.orEmpty()))
+                                    scope.launch {
+                                        val updated = withContext(Dispatchers.IO) {
+                                            NativeBridge.sendMessage(dialog.id, text, replyTo.orEmpty())
+                                        }
+                                        onUpdate(updated)
+                                    }
                                 },
                                 onStartMeet = { video ->
                                     onUpdate(NativeBridge.startMeet(dialog.id, video))
@@ -629,6 +674,8 @@ private fun ChatListScreen(
     onOpenPrivacy: () -> Unit,
     onOpenStudio: () -> Unit,
     onOpenSaved: () -> Unit,
+    onSyncDialogs: () -> Unit,
+    syncing: Boolean,
     onQuickMeet: () -> Unit,
 ) {
     val folders = listOf(
@@ -683,7 +730,11 @@ private fun ChatListScreen(
                             fontWeight = FontWeight.ExtraBold,
                         )
                         Text(
-                            text = if (snapshot.privacy.ghostMode) "حالت روح فعال • بومی Rust" else "بومی Kotlin + Rust",
+                            text = if (snapshot.auth.mode == "user") {
+                                if (syncing) "در حال همگام‌سازی گفتگوها..." else "${snapshot.displayName.ifBlank { "حساب متصل" }} • زنده"
+                            } else {
+                                "حالت پیش‌نمایش آفلاین"
+                            },
                             color = palette.accentGlow,
                             fontSize = 11.sp,
                         )
@@ -707,6 +758,18 @@ private fun ChatListScreen(
                     ) {
                         Icon(Icons.Rounded.Shield, contentDescription = "Privacy", tint = palette.accentGlow, modifier = Modifier.size(15.dp))
                         Text("${snapshot.privacy.blockedCount}", color = palette.accentGlow, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+
+                    if (snapshot.auth.mode == "user") {
+                        IconButton(
+                            onClick = onSyncDialogs,
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(palette.surfaceElevated),
+                        ) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = "Sync Dialogs", tint = palette.accentGlow, modifier = Modifier.size(20.dp))
+                        }
                     }
 
                     IconButton(
