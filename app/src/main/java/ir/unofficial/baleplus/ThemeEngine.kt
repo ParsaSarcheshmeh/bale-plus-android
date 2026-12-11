@@ -40,88 +40,99 @@ data class PlusPalette(
     val warning: Color,
 )
 
+val ACCENT_SWATCHES = listOf(
+    "#00A884" to "زمرد بله",
+    "#0EA5E9" to "آسمانی",
+    "#4F6EF7" to "کبالت روبیکا",
+    "#EA6A2A" to "کهربایی ایتا",
+    "#8B5CF6" to "یاسی",
+    "#E11D48" to "یاقوتی",
+    "#D97706" to "طلایی",
+    "#10B981" to "نعنایی",
+)
+
 object ThemeEngine {
     val skins: List<PlusPalette> = listOf(
         PlusPalette(
-            id = "atelier",
-            labelFa = "زمرد آتلیه",
+            id = "bale_pine_dark",
+            labelFa = "سبز شبانه بله",
             isLight = false,
-            bg = Color(0xFF071312),
-            surface = Color(0xFF0D1D1B),
-            surfaceElevated = Color(0xFF142A27),
-            surfaceGlass = Color(0xCC0F2320),
-            border = Color(0xFF1E3B36),
-            textPrimary = Color(0xFFF0FDF8),
-            textMuted = Color(0xFF8FB6AE),
-            accent = Color(0xFF10B981),
-            accentSoft = Color(0xFF064E3B),
+            bg = Color(0xFF0E1413),
+            surface = Color(0xFF151D1C),
+            surfaceElevated = Color(0xFF1C2725),
+            surfaceGlass = Color(0xF2151D1C),
+            border = Color(0xFF23312E),
+            textPrimary = Color(0xFFF3F6F5),
+            textMuted = Color(0xFF93A6A1),
+            accent = Color(0xFF00A884),
+            accentSoft = Color(0xFF11352E),
+            accentGlow = Color(0xFF2DD4BF),
+            bubbleOutTop = Color(0xFF0B6E5B),
+            bubbleOutBottom = Color(0xFF095B4B),
+            bubbleIn = Color(0xFF192220),
+            bubbleOutText = Color(0xFFF6FFFC),
+            danger = Color(0xFFF43F5E),
+            success = Color(0xFF10B981),
+            warning = Color(0xFFF59E0B),
+        ),
+        PlusPalette(
+            id = "bale_ivory_light",
+            labelFa = "عاجی روشن",
+            isLight = true,
+            bg = Color(0xFFF6F7F6),
+            surface = Color(0xFFFFFFFF),
+            surfaceElevated = Color(0xFFEEF2F0),
+            surfaceGlass = Color(0xFAFFFFFF),
+            border = Color(0xFFE0E6E3),
+            textPrimary = Color(0xFF121C1A),
+            textMuted = Color(0xFF5D706B),
+            accent = Color(0xFF008F6F),
+            accentSoft = Color(0xFFE1F5EF),
+            accentGlow = Color(0xFF00A884),
+            bubbleOutTop = Color(0xFF008F6F),
+            bubbleOutBottom = Color(0xFF007A5E),
+            bubbleIn = Color(0xFFFFFFFF),
+            bubbleOutText = Color(0xFFFFFFFF),
+            danger = Color(0xFFDC2626),
+            success = Color(0xFF059669),
+            warning = Color(0xFFD97706),
+        ),
+        PlusPalette(
+            id = "oled_pure",
+            labelFa = "مشکی مطلق OLED",
+            isLight = false,
+            bg = Color(0xFF000000),
+            surface = Color(0xFF0B0B0E),
+            surfaceElevated = Color(0xFF15151A),
+            surfaceGlass = Color(0xF50B0B0E),
+            border = Color(0xFF1E1E26),
+            textPrimary = Color(0xFFF8FAFC),
+            textMuted = Color(0xFF8C919E),
+            accent = Color(0xFF00A884),
+            accentSoft = Color(0xFF0F2D27),
             accentGlow = Color(0xFF34D399),
-            bubbleOutTop = Color(0xFF0F766E),
-            bubbleOutBottom = Color(0xFF0B5A53),
-            bubbleIn = Color(0xFF132624),
-            bubbleOutText = Color(0xFFF3FFF9),
+            bubbleOutTop = Color(0xFF0F6B57),
+            bubbleOutBottom = Color(0xFF0B5243),
+            bubbleIn = Color(0xFF141418),
+            bubbleOutText = Color(0xFFFFFFFF),
             danger = Color(0xFFFB7185),
             success = Color(0xFF34D399),
             warning = Color(0xFFFBBF24),
         ),
         PlusPalette(
-            id = "liquid_glass",
-            labelFa = "شیشه مایع",
-            isLight = false,
-            bg = Color(0xFF090B1A),
-            surface = Color(0xFF11152D),
-            surfaceElevated = Color(0xFF1A2042),
-            surfaceGlass = Color(0xCC161C3B),
-            border = Color(0xFF2B3568),
-            textPrimary = Color(0xFFF1F5FF),
-            textMuted = Color(0xFF96A3CE),
-            accent = Color(0xFF6366F1),
-            accentSoft = Color(0xFF2E317A),
-            accentGlow = Color(0xFF38BDF8),
-            bubbleOutTop = Color(0xFF4F46E5),
-            bubbleOutBottom = Color(0xFF3730A3),
-            bubbleIn = Color(0xFF171D3C),
-            bubbleOutText = Color(0xFFFFFFFF),
-            danger = Color(0xFFF43F5E),
-            success = Color(0xFF2DD4BF),
-            warning = Color(0xFFF59E0B),
-        ),
-        PlusPalette(
-            id = "noir_oled",
-            labelFa = "اولد مشکی مطلق",
-            isLight = false,
-            bg = Color(0xFF000000),
-            surface = Color(0xFF0A0A0D),
-            surfaceElevated = Color(0xFF141419),
-            surfaceGlass = Color(0xD90D0D12),
-            border = Color(0xFF23232C),
-            textPrimary = Color(0xFFFAFAFC),
-            textMuted = Color(0xFF8A8A99),
-            accent = Color(0xFF22D3EE),
-            accentSoft = Color(0xFF103A44),
-            accentGlow = Color(0xFF67E8F9),
-            bubbleOutTop = Color(0xFF0E7490),
-            bubbleOutBottom = Color(0xFF155E75),
-            bubbleIn = Color(0xFF121217),
-            bubbleOutText = Color(0xFFECFEFF),
-            danger = Color(0xFFFF5C77),
-            success = Color(0xFF4ADE80),
-            warning = Color(0xFFFACC15),
-        ),
-        PlusPalette(
-            id = "editorial_paper",
-            labelFa = "کاغذی تحریریه",
+            id = "warm_paper",
+            labelFa = "کاغذ گرم مطالعه",
             isLight = true,
-            bg = Color(0xFFF6F2EA),
+            bg = Color(0xFFF5F0E6),
             surface = Color(0xFFFFFCF7),
-            surfaceElevated = Color(0xFFEEE7DA),
-            surfaceGlass = Color(0xE6FFFDF8),
-            border = Color(0xFFDCD3C2),
-            textPrimary = Color(0xFF1C1917),
-            textMuted = Color(0xFF6B6359),
-            accent = Color(0xFFD97706),
-            accentSoft = Color(0xFFFEF3C7),
-            accentGlow = Color(0xFFF59E0B),
+            surfaceElevated = Color(0xFFECE4D6),
+            surfaceGlass = Color(0xFAFFFCF7),
+            border = Color(0xFFDED4C3),
+            textPrimary = Color(0xFF1F1A15),
+            textMuted = Color(0xFF6B6053),
+            accent = Color(0xFF0F766E),
+            accentSoft = Color(0xFFE0F2EE),
+            accentGlow = Color(0xFF0D9488),
             bubbleOutTop = Color(0xFF0F766E),
             bubbleOutBottom = Color(0xFF115E59),
             bubbleIn = Color(0xFFFFFFFF),
@@ -131,59 +142,70 @@ object ThemeEngine {
             warning = Color(0xFFD97706),
         ),
         PlusPalette(
-            id = "cyber_prism",
-            labelFa = "منشور سایبری",
+            id = "slate_nordic",
+            labelFa = "نوردیک ملایم",
             isLight = false,
-            bg = Color(0xFF12081C),
-            surface = Color(0xFF1B0D2B),
-            surfaceElevated = Color(0xFF291442),
-            surfaceGlass = Color(0xCC221038),
-            border = Color(0xFF46236B),
-            textPrimary = Color(0xFFFAF5FF),
-            textMuted = Color(0xFFB598D6),
-            accent = Color(0xFFE879F9),
-            accentSoft = Color(0xFF581C87),
-            accentGlow = Color(0xFF38BDF8),
-            bubbleOutTop = Color(0xFF9333EA),
-            bubbleOutBottom = Color(0xFF6B21A8),
-            bubbleIn = Color(0xFF24123B),
-            bubbleOutText = Color(0xFFFFFFFF),
-            danger = Color(0xFFFB7185),
-            success = Color(0xFF34D399),
-            warning = Color(0xFFFBBF24),
-        ),
-        PlusPalette(
-            id = "nordic_frost",
-            labelFa = "یخ نوردیک",
-            isLight = true,
-            bg = Color(0xFFEDF3F8),
-            surface = Color(0xFFFFFFFF),
-            surfaceElevated = Color(0xFFE2ECF4),
-            surfaceGlass = Color(0xE6FFFFFF),
-            border = Color(0xFFCBD8E6),
-            textPrimary = Color(0xFF0F172A),
-            textMuted = Color(0xFF52637A),
-            accent = Color(0xFF0284C7),
-            accentSoft = Color(0xFFE0F2FE),
+            bg = Color(0xFF11161D),
+            surface = Color(0xFF18202A),
+            surfaceElevated = Color(0xFF212B38),
+            surfaceGlass = Color(0xF518202A),
+            border = Color(0xFF2A3646),
+            textPrimary = Color(0xFFF1F5F9),
+            textMuted = Color(0xFF94A3B8),
+            accent = Color(0xFF0EA5E9),
+            accentSoft = Color(0xFF133348),
             accentGlow = Color(0xFF38BDF8),
             bubbleOutTop = Color(0xFF0284C7),
             bubbleOutBottom = Color(0xFF0369A1),
-            bubbleIn = Color(0xFFFFFFFF),
+            bubbleIn = Color(0xFF1E2835),
             bubbleOutText = Color(0xFFFFFFFF),
-            danger = Color(0xFFE11D48),
+            danger = Color(0xFFF43F5E),
             success = Color(0xFF10B981),
-            warning = Color(0xFFD97706),
+            warning = Color(0xFFF59E0B),
         ),
     )
 
-    fun paletteFor(id: String): PlusPalette = skins.find { it.id == id } ?: skins.first()
+    fun paletteFor(id: String, accentHex: String = ""): PlusPalette {
+        val mapped = when (id) {
+            "atelier", "liquid_glass" -> "bale_pine_dark"
+            "noir_oled" -> "oled_pure"
+            "editorial_paper" -> "warm_paper"
+            "nordic_frost" -> "bale_ivory_light"
+            else -> id
+        }
+        val base = skins.find { it.id == mapped } ?: skins.first()
+        if (accentHex.isBlank()) return base
+        val acc = parseHexColor(accentHex, base.accent)
+        val soft = if (base.isLight) acc.copy(alpha = 0.13f) else acc.copy(alpha = 0.20f)
+        val outTop = if (base.isLight) acc else Color(
+            red = (acc.red * 0.62f).coerceIn(0.05f, 0.9f),
+            green = (acc.green * 0.62f).coerceIn(0.05f, 0.9f),
+            blue = (acc.blue * 0.62f).coerceIn(0.05f, 0.9f),
+        )
+        val outBottom = if (base.isLight) Color(
+            red = (acc.red * 0.85f).coerceIn(0.05f, 0.9f),
+            green = (acc.green * 0.85f).coerceIn(0.05f, 0.9f),
+            blue = (acc.blue * 0.85f).coerceIn(0.05f, 0.9f),
+        ) else Color(
+            red = (acc.red * 0.48f).coerceIn(0.04f, 0.85f),
+            green = (acc.green * 0.48f).coerceIn(0.04f, 0.85f),
+            blue = (acc.blue * 0.48f).coerceIn(0.04f, 0.85f),
+        )
+        return base.copy(
+            accent = acc,
+            accentSoft = soft,
+            accentGlow = acc,
+            bubbleOutTop = outTop,
+            bubbleOutBottom = outBottom,
+        )
+    }
 
     fun <T> fastSpring(fastMotion: Boolean) = spring<T>(
-        dampingRatio = if (fastMotion) 0.80f else Spring.DampingRatioNoBouncy,
-        stiffness = if (fastMotion) 640f else 380f,
+        dampingRatio = if (fastMotion) 0.84f else Spring.DampingRatioNoBouncy,
+        stiffness = if (fastMotion) 620f else 380f,
     )
 
-    fun parseHexColor(hex: String, fallback: Color = Color(0xFF10B981)): Color {
+    fun parseHexColor(hex: String, fallback: Color = Color(0xFF00A884)): Color {
         return try {
             val cleaned = hex.removePrefix("#")
             val value = cleaned.toLong(16)
@@ -195,19 +217,19 @@ object ThemeEngine {
 }
 
 val APP_ICON_OPTIONS = listOf(
-    "jewel" to "نگین زمرد",
-    "obsidian" to "ابسیدین",
-    "gold" to "طلای شاهی",
-    "glass" to "کریستال",
-    "aurora" to "شفق قطبی",
-    "mono" to "مخفی تک‌رنگ",
+    "jewel" to "زمرد اصلی",
+    "obsidian" to "مشکی مات",
+    "gold" to "طلایی",
+    "glass" to "آبی روشن",
+    "aurora" to "شفق",
+    "mono" to "تک‌رنگ",
 )
 
 val WALLPAPER_OPTIONS = listOf(
-    "persian_girih" to "گره‌چینی ایرانی",
-    "caspian_aurora" to "شفق کاسپین",
-    "botanical" to "ابریشم گیاهی",
-    "liquid_minimal" to "مینیمال خالص",
+    "clean_solid" to "ساده و تمیز",
+    "soft_gradient" to "گرادیانت نرم",
+    "dot_grid" to "نقطه‌چین مینیمال",
+    "persian_girih" to "گره‌چینی ظریف",
 )
 
 @Composable
@@ -218,12 +240,12 @@ fun BrandEmblem(
     modifier: Modifier = Modifier,
 ) {
     val (bgStart, bgEnd, strokeColor) = when (iconStyle) {
-        "obsidian" -> Triple(Color(0xFF111827), Color(0xFF030712), Color(0xFF34D399))
-        "gold" -> Triple(Color(0xFFF59E0B), Color(0xFFB45309), Color(0xFFFFFBEB))
-        "glass" -> Triple(Color(0xFF38BDF8), Color(0xFF6366F1), Color(0xFFFFFFFF))
-        "aurora" -> Triple(Color(0xFF10B981), Color(0xFF6366F1), Color(0xFFECFDF5))
+        "obsidian" -> Triple(Color(0xFF181C20), Color(0xFF0D1013), Color(0xFF2DD4BF))
+        "gold" -> Triple(Color(0xFFD97706), Color(0xFFB45309), Color(0xFFFFFBEB))
+        "glass" -> Triple(Color(0xFF0284C7), Color(0xFF2563EB), Color(0xFFFFFFFF))
+        "aurora" -> Triple(Color(0xFF059669), Color(0xFF0D9488), Color(0xFFECFDF5))
         "mono" -> Triple(Color(0xFF334155), Color(0xFF1E293B), Color(0xFFE2E8F0))
-        else -> Triple(palette.accent, palette.accentGlow, Color(0xFFFFFFFF))
+        else -> Triple(palette.accent, palette.bubbleOutTop, Color(0xFFFFFFFF))
     }
 
     Canvas(modifier = modifier.size(size)) {
@@ -237,44 +259,33 @@ fun BrandEmblem(
             size = Size(w, h),
         )
 
-        // Subtle inner glass highlight
-        drawRoundRect(
-            color = Color.White.copy(alpha = 0.22f),
-            cornerRadius = CornerRadius(radius, radius),
-            style = Stroke(width = w * 0.045f),
-            size = Size(w, h),
-        )
-
-        // Bespoke Bale Plus Origami Shield + Wing vector path
         val path = Path().apply {
-            moveTo(w * 0.50f, h * 0.20f)
-            lineTo(w * 0.78f, h * 0.34f)
-            lineTo(w * 0.72f, h * 0.68f)
-            lineTo(w * 0.50f, h * 0.82f)
-            lineTo(w * 0.28f, h * 0.68f)
-            lineTo(w * 0.22f, h * 0.34f)
+            moveTo(w * 0.50f, h * 0.22f)
+            lineTo(w * 0.76f, h * 0.34f)
+            lineTo(w * 0.72f, h * 0.64f)
+            lineTo(w * 0.50f, h * 0.80f)
+            lineTo(w * 0.28f, h * 0.64f)
+            lineTo(w * 0.24f, h * 0.34f)
             close()
         }
         drawPath(
             path = path,
-            color = strokeColor.copy(alpha = 0.24f),
-        )
-        drawPath(
-            path = path,
             color = strokeColor,
-            style = Stroke(width = w * 0.06f, cap = StrokeCap.Round),
+            style = Stroke(width = w * 0.068f, cap = StrokeCap.Round),
         )
-
-        // Inner checkmark / wing pulse
-        val check = Path().apply {
-            moveTo(w * 0.37f, h * 0.51f)
-            lineTo(w * 0.47f, h * 0.61f)
-            lineTo(w * 0.65f, h * 0.41f)
-        }
-        drawPath(
-            path = check,
+        drawLine(
             color = strokeColor,
-            style = Stroke(width = w * 0.07f, cap = StrokeCap.Round),
+            start = Offset(w * 0.40f, h * 0.50f),
+            end = Offset(w * 0.48f, h * 0.58f),
+            strokeWidth = w * 0.068f,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = strokeColor,
+            start = Offset(w * 0.48f, h * 0.58f),
+            end = Offset(w * 0.62f, h * 0.42f),
+            strokeWidth = w * 0.068f,
+            cap = StrokeCap.Round,
         )
     }
 }

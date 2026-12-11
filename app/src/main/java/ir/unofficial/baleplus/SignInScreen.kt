@@ -112,7 +112,6 @@ fun SignInScreen(
     var resendCooldown by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
 
-    // Reset OTP field and start 45s resend cooldown whenever a new OTP step/message arrives
     LaunchedEffect(auth.step, auth.statusMessage) {
         if (auth.step == "otp") {
             otpInput = ""
@@ -148,7 +147,7 @@ fun SignInScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -164,9 +163,8 @@ fun SignInScreen(
                 painter = painterResource(id = R.drawable.app_brand_icon),
                 contentDescription = brandTitle,
                 modifier = Modifier
-                    .size(84.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .border(1.5.dp, palette.accent.copy(alpha = 0.65f), RoundedCornerShape(24.dp)),
+                    .size(80.dp)
+                    .clip(RoundedCornerShape(22.dp)),
             )
 
             Spacer(Modifier.height(16.dp))
@@ -174,26 +172,26 @@ fun SignInScreen(
             Text(
                 text = brandTitle,
                 color = palette.textPrimary,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontSize = 23.sp,
+                fontWeight = FontWeight.Bold,
             )
 
             Spacer(Modifier.height(6.dp))
 
             Surface(
                 color = palette.accentSoft,
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(14.dp),
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Icon(Icons.Rounded.Shield, contentDescription = null, tint = palette.accentGlow, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Rounded.Shield, contentDescription = null, tint = palette.accent, modifier = Modifier.size(14.dp))
                     Text(
-                        text = "نسخه 1.0.2 • هسته بومی Rust • بدون ردیاب",
-                        color = palette.accentGlow,
-                        fontSize = 11.sp,
+                        text = "نسخه 1.0.3 • اتصال مستقیم بدون ردیاب",
+                        color = palette.accent,
+                        fontSize = 11.5.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
@@ -204,9 +202,9 @@ fun SignInScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(26.dp))
-                    .background(palette.surfaceGlass)
-                    .border(1.dp, palette.border, RoundedCornerShape(26.dp))
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(palette.surface)
+                    .border(0.8.dp, palette.border, RoundedCornerShape(20.dp))
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
@@ -221,11 +219,9 @@ fun SignInScreen(
                 val displayError = localError ?: auth.errorMessage
                 if (!displayError.isNullOrBlank()) {
                     Surface(
-                        color = palette.danger.copy(alpha = 0.16f),
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .border(1.dp, palette.danger.copy(alpha = 0.45f), RoundedCornerShape(14.dp)),
+                        color = palette.danger.copy(alpha = 0.14f),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
                             text = displayError,
@@ -246,160 +242,169 @@ fun SignInScreen(
 
                 AnimatedContent(
                     targetState = auth.step,
-                    transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(120)) },
+                    transitionSpec = { fadeIn(tween(150)) togetherWith fadeOut(tween(110)) },
                     label = "auth-step",
                 ) { step ->
-                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        when (step) {
-                            "otp" -> {
+                    when (step) {
+                        "otp" -> {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 OutlinedTextField(
                                     value = otpInput,
                                     onValueChange = { otpInput = sanitizeOtpInput(it) },
-                                    label = { Text("کد تایید پیامکی / بله", color = palette.textMuted) },
-                                    placeholder = { Text("مثلاً 12345", color = palette.textMuted) },
+                                    label = { Text("کد تایید پیامکی / پیام‌رسان") },
+                                    placeholder = { Text("مثلاً ۱۲۳۴۵۶") },
                                     leadingIcon = { Icon(Icons.Rounded.Pin, contentDescription = null, tint = palette.accent) },
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                                     keyboardActions = KeyboardActions(onDone = {
-                                        if (otpInput.isNotBlank()) runOnlineAction { NativeBridge.authVerifyOtp(otpInput) }
+                                        if (otpInput.isNotBlank() && !loading) {
+                                            runOnlineAction { NativeBridge.authVerifyOtp(otpInput) }
+                                        }
                                     }),
                                     colors = textFieldColors,
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = RoundedCornerShape(14.dp),
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                                 Button(
                                     onClick = {
-                                        if (otpInput.isNotBlank()) runOnlineAction { NativeBridge.authVerifyOtp(otpInput) }
+                                        if (otpInput.isNotBlank()) {
+                                            runOnlineAction { NativeBridge.authVerifyOtp(otpInput) }
+                                        }
                                     },
-                                    enabled = !loading && otpInput.length >= 4,
+                                    enabled = !loading && otpInput.isNotBlank(),
                                     colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = Color.White),
-                                    shape = RoundedCornerShape(16.dp),
-                                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.fillMaxWidth().height(48.dp),
                                 ) {
                                     if (loading) {
-                                        CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
-                                        Spacer(Modifier.width(8.dp))
+                                        CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
+                                    } else {
+                                        Text("تایید کد و ورود", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                     }
-                                    Text("تایید کد و ورود", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                                 }
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                 ) {
                                     TextButton(
+                                        onClick = { runOnlineAction { NativeBridge.authResendOtp() } },
                                         enabled = !loading && resendCooldown == 0,
-                                        onClick = {
-                                            otpInput = ""
-                                            runOnlineAction { NativeBridge.authResendOtp() }
-                                            resendCooldown = 45
-                                        },
                                     ) {
                                         Text(
-                                            text = if (resendCooldown > 0) "ارسال مجدد ($resendCooldown ثانیه)" else "ارسال مجدد کد جدید",
-                                            color = if (resendCooldown > 0) palette.textMuted else palette.accentGlow,
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.SemiBold,
+                                            text = if (resendCooldown > 0) "ارسال مجدد (${resendCooldown}ث)" else "ارسال مجدد کد",
+                                            color = if (resendCooldown == 0) palette.accent else palette.textMuted,
+                                            fontSize = 12.sp,
                                         )
                                     }
                                     TextButton(
-                                        enabled = !loading,
                                         onClick = {
-                                            otpInput = ""
                                             localError = null
                                             onUpdate(NativeBridge.authReset())
                                         },
+                                        enabled = !loading,
                                     ) {
-                                        Text("تغییر شماره موبایل", color = palette.textMuted, fontSize = 13.sp)
+                                        Text("تغییر شماره موبایل", color = palette.textMuted, fontSize = 12.sp)
                                     }
                                 }
                             }
+                        }
 
-                            "password" -> {
+                        "password" -> {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 OutlinedTextField(
                                     value = passwordInput,
                                     onValueChange = { passwordInput = it },
-                                    label = { Text("گذرواژه تایید دو مرحله‌ای", color = palette.textMuted) },
+                                    label = { Text("گذرواژه تایید دو مرحله‌ای") },
                                     leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null, tint = palette.accent) },
                                     trailingIcon = {
                                         IconButton(onClick = { passwordVisible = !passwordVisible }) {
                                             Icon(
                                                 imageVector = if (passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                                contentDescription = "Toggle password visibility",
+                                                contentDescription = null,
                                                 tint = palette.textMuted,
                                             )
                                         }
                                     },
-                                    singleLine = true,
                                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                                    singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                                     keyboardActions = KeyboardActions(onDone = {
-                                        if (passwordInput.isNotBlank()) runOnlineAction { NativeBridge.authVerifyPassword(passwordInput) }
+                                        if (passwordInput.isNotBlank() && !loading) {
+                                            runOnlineAction { NativeBridge.authVerifyPassword(passwordInput) }
+                                        }
                                     }),
                                     colors = textFieldColors,
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = RoundedCornerShape(14.dp),
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                                 Button(
                                     onClick = {
-                                        if (passwordInput.isNotBlank()) runOnlineAction { NativeBridge.authVerifyPassword(passwordInput) }
+                                        if (passwordInput.isNotBlank()) {
+                                            runOnlineAction { NativeBridge.authVerifyPassword(passwordInput) }
+                                        }
                                     },
                                     enabled = !loading && passwordInput.isNotBlank(),
                                     colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = Color.White),
-                                    shape = RoundedCornerShape(16.dp),
-                                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.fillMaxWidth().height(48.dp),
                                 ) {
                                     if (loading) {
-                                        CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
-                                        Spacer(Modifier.width(8.dp))
+                                        CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
+                                    } else {
+                                        Text("ورود با گذرواژه", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                     }
-                                    Text("ورود با گذرواژه", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                                 }
                                 TextButton(
-                                    enabled = !loading,
                                     onClick = {
-                                        passwordInput = ""
                                         localError = null
+                                        passwordInput = ""
                                         onUpdate(NativeBridge.authReset())
                                     },
+                                    enabled = !loading,
                                     modifier = Modifier.align(Alignment.CenterHorizontally),
                                 ) {
-                                    Text("بازگشت به شماره موبایل", color = palette.textMuted, fontSize = 13.sp)
+                                    Text("بازگشت به ورود شماره", color = palette.textMuted, fontSize = 12.sp)
                                 }
                             }
+                        }
 
-                            else -> {
+                        else -> {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 OutlinedTextField(
                                     value = phoneInput,
-                                    onValueChange = {
-                                        phoneInput = it
-                                        localError = null
-                                    },
-                                    label = { Text("شماره موبایل", color = palette.textMuted) },
-                                    placeholder = { Text("09123456789", color = palette.textMuted) },
+                                    onValueChange = { phoneInput = it },
+                                    label = { Text("شماره موبایل") },
+                                    placeholder = { Text("09123456789") },
                                     leadingIcon = { Icon(Icons.Rounded.Phone, contentDescription = null, tint = palette.accent) },
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done),
                                     keyboardActions = KeyboardActions(onDone = {
-                                        if (phoneInput.isNotBlank()) runOnlineAction { NativeBridge.authRequestOtp(phoneInput) }
+                                        if (phoneInput.isNotBlank() && !loading) {
+                                            runOnlineAction { NativeBridge.authRequestOtp(phoneInput) }
+                                        }
                                     }),
                                     colors = textFieldColors,
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = RoundedCornerShape(14.dp),
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                                 Button(
                                     onClick = {
-                                        if (phoneInput.isNotBlank()) runOnlineAction { NativeBridge.authRequestOtp(phoneInput) }
+                                        if (phoneInput.isNotBlank()) {
+                                            runOnlineAction { NativeBridge.authRequestOtp(phoneInput) }
+                                        }
                                     },
                                     enabled = !loading && phoneInput.isNotBlank(),
                                     colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = Color.White),
-                                    shape = RoundedCornerShape(16.dp),
-                                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.fillMaxWidth().height(48.dp),
                                 ) {
                                     if (loading) {
-                                        CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+                                        CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
                                         Spacer(Modifier.width(8.dp))
+                                        Text("در حال ارسال کد...", fontSize = 13.sp)
+                                    } else {
+                                        Text("ارسال کد تایید", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                     }
-                                    Text("ارسال کد تایید", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                                 }
                             }
                         }
@@ -407,16 +412,16 @@ fun SignInScreen(
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(14.dp))
 
             TextButton(
-                onClick = { onUpdate(NativeBridge.authEnterDemo()) },
+                onClick = {
+                    localError = null
+                    onUpdate(NativeBridge.authEnterDemo())
+                },
+                enabled = !loading,
             ) {
-                Text(
-                    text = "مشاهده پیش‌نمایش آفلاین بدون ورود",
-                    color = palette.textMuted,
-                    fontSize = 12.sp,
-                )
+                Text("پیش‌نمایش آفلاین (بدون حساب کاربری)", color = palette.textMuted, fontSize = 12.5.sp)
             }
         }
     }
