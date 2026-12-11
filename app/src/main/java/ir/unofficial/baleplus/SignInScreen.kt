@@ -232,14 +232,35 @@ fun SignInScreen(
                                     }
                                     Text("تایید کد و ورود", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                                 }
-                                TextButton(
-                                    onClick = {
-                                        otpInput = ""
-                                        onUpdate(NativeBridge.authReset())
-                                    },
-                                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
                                 ) {
-                                    Text("تغییر شماره موبایل", color = palette.textMuted, fontSize = 13.sp)
+                                    TextButton(
+                                        enabled = !loading,
+                                        onClick = {
+                                            loading = true
+                                            otpInput = ""
+                                            scope.launch {
+                                                val updated = withContext(Dispatchers.IO) {
+                                                    NativeBridge.authResendOtp()
+                                                }
+                                                loading = false
+                                                onUpdate(updated)
+                                            }
+                                        },
+                                    ) {
+                                        Text("ارسال مجدد کد جدید", color = palette.accentGlow, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                    }
+                                    TextButton(
+                                        enabled = !loading,
+                                        onClick = {
+                                            otpInput = ""
+                                            onUpdate(NativeBridge.authReset())
+                                        },
+                                    ) {
+                                        Text("تغییر شماره موبایل", color = palette.textMuted, fontSize = 13.sp)
+                                    }
                                 }
                             }
 

@@ -164,6 +164,7 @@ object NativeBridge {
     fun authVerifyOtp(code: String): CoreSnapshot = safeCall { nativeAuthVerifyOtp(code) }
     fun authVerifyPassword(password: String): CoreSnapshot = safeCall { nativeAuthVerifyPassword(password) }
     fun authReset(): CoreSnapshot = meetAction("auth_reset")
+    fun authResendOtp(): CoreSnapshot = meetAction("auth_resend")
     fun authEnterDemo(): CoreSnapshot = meetAction("auth_demo")
     fun authLogout(): CoreSnapshot = meetAction("auth_logout")
     fun saveNote(text: String): CoreSnapshot = safeCall { nativeSaveNote(text) }
